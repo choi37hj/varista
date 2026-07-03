@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>홀트전공과 바리스타부 주문서</title>
+    <style>
+        :root {
+            --bg-color: #f9f6f0;
+            --card-bg: #f3ede2;
+            --primary-green: #7fa99b;
+            --primary-brown: #b88755;
+            --text-main: #3e3227;
+            --hot-color: #d96a6a;
+            --ice-color: #6fa0ba;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        header {
+            background-color: var(--primary-green);
+            color: white;
+            text-align: center;
+            padding: 20px 15px;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 6px 0 0 0;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px 16px 140px 16px;
+            flex: 1;
+        }
+
+        .input-section {
+            background-color: #ffffff;
+            border: 2px solid var(--primary-green);
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .input-section span {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+
+        .input-section input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 25px 0 12px 0;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 메뉴 격자 레이아웃 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .menu-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 15px 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid transparent;
+        }
+
+        .menu-card.selected {
+            border-color: var(--primary-brown);
+            background-color: #fdfaf5;
+            box-shadow: 0 4px 12px rgba(184, 135, 85, 0.15);
+        }
+
+        .menu-icon {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        .menu-name {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .option-group {
+            display: flex;
+            width: 100%;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .opt-btn {
+            flex: 1;
+            border: 1px solid #e2dacd;
+            background-color: #ffffff;
+            padding: 6px 0;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .opt-btn.hot-btn.active {
+            background-color: var(--hot-color);
+            color: white;
+            border-color: var(--hot-color);
+        }
+
+        .opt-btn.ice-btn.active {
+            background-color: var(--ice-color);
+            color: white;
+            border-color: var(--ice-color);
+        }
+
+        .opt-btn.only-ice-btn {
+            max-width: 90%;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .opt-btn.only-ice-btn.active {
+            background-color: var(--ice-color);
+            color: white;
+            border-color: var(--ice-color);
+        }
+
+        /* 📋 주문 현황판 스타일 */
+        .status-container {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 16px;
+            padding: 12px;
+            min-height: 100px;
+        }
+
+        .status-item {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            border-left: 4px solid var(--primary-green);
+        }
+
+        .status-info .name {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .status-info .menu {
+            font-size: 0.9rem;
+            color: #555;
+            margin-top: 2px;
+        }
+
+        .status-time {
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        .empty-status {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.9rem;
+            padding: 30px 0;
+        }
+
+        /* 하단 고정 주문 바 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 12px 16px 24px 16px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.04);
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            text-align: center;
+        }
+
+        .free-tag {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--primary-brown);
+            margin-bottom: 8px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background-color: var(--primary-brown);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(184, 135, 85, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>☕ 홀트전공과 바리스타부 주문서</h1>
+            <p>바리스타 실습 음료 주문 페이지입니다.</p>
+        </header>
+
+        <div class="content">
+            <!-- 성함 입력 -->
+            <div class="input-section">
+                <span>👤</span>
+                <input type="text" id="teacher-name" placeholder="선생님 성함을 입력해주세요 (예: 홍길동)">
+            </div>
+
+            <!-- 메뉴 선택 -->
+            <div class="section-title">💡 음료 선택</div>
+            <div class="menu-grid" id="menu-container"></div>
+
+            <!-- 주문 현황판 -->
+            <div class="section-title">📋 실시간 주문 현황</div>
+            <div class="status-container" id="status-board">
+                <div class="empty-status" id="empty-msg">아직 접수된 주문이 없습니다.</div>
+            </div>
+        </div>
+
+        <!-- 하단 버튼 -->
+        <div class="bottom-bar">
+            <div class="free-tag">💰 모든 음료 무료 배달</div>
+            <button class="submit-btn" onclick="sendOrder()">주문하기</button>
+        </div>
+    </div>
+
+    <script>
+        const menuData = [
+            { id: 1, name: "아메리카노", type: "both", icon: "☕" },
+            { id: 2, name: "카페라떼", type: "both", icon: "🥛" },
+            { id: 3, name: "카라멜마끼야또", type: "both" , icon: "🍯"},
+            { id: 4, name: "토피넛라떼", type: "both", icon: "🥜" },
+            { id: 5, name: "밤라떼", type: "both", icon: "🌰" },
+            { id: 6, name: "밀크티라떼", type: "both", icon: "🍂" },
+            { id: 7, name: "아샷추", type: "ice-only", icon: "🍑" },
+            { id: 8, name: "아이스티", type: "ice-only", icon: "🍹" }
+        ];
+
+        let selectedMenuId = null;
+        let selectedOption = null;
+
+        // 메뉴판 생성
+        const menuContainer = document.getElementById('menu-container');
+        menuData.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'menu-card';
+            card.id = `card-${item.id}`;
+            
+            let buttonsHtml = item.type === 'both' ? `
+                <div class="option-group">
+                    <button class="opt-btn hot-btn" onclick="selectMenu(${item.id}, 'HOT', event)">♨ HOT</button>
+                    <button class="opt-btn ice-btn" onclick="selectMenu(${item.id}, 'ICE', event)">❄ ICE</button>
+                </div>
+            ` : `
+                <div class="option-group">
+                    <button class="opt-btn only-ice-btn" onclick="selectMenu(${item.id}, 'ONLY ICE', event)">❄ ONLY ICE</button>
+                </div>
+            `;
+
+            card.innerHTML = `<div class="menu-icon">${item.icon}</div><div class="menu-name">${item.name}</div>${buttonsHtml}`;
+            menuContainer.appendChild(card);
+        });
+
+        // 메뉴 선택 함수
+        function selectMenu(id, option, event) {
+            document.querySelectorAll('.menu-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(`card-${id}`).classList.add('selected');
+            event.target.classList.add('active');
+
+            selectedMenuId = id;
+            selectedOption = option;
+        }
+
+        // 주문하기 및 현황판 업데이트
+        function sendOrder() {
+            const nameInput = document.getElementById('teacher-name').value.trim();
+            
+            if (!nameInput) { return alert("선생님 성함을 입력해주세요! 😊"); }
+            if (!selectedMenuId || !selectedOption) { return alert("주문하실 음료를 골라주세요! ☕"); }
+
+            const menu = menuData.find(item => item.id === selectedMenuId);
+            
+            // 현황판에 주문 추가
+            addOrderToStatusBoard(nameInput, menu.name, selectedOption);
+
+            // 알림 메시지 복사/공유
+            const orderMessage = `[홀트전공과 바리스타부 주문]\n👤 성함: ${nameInput} 선생님\n☕ 메뉴: ${menu.name} (${selectedOption})\n💰 금액: 무료`;
+            if (navigator.share) {
+                navigator.share({ title: '바리스타부 주문', text: orderMessage }).catch(console.error);
+            } else {
+                navigator.clipboard.writeText(orderMessage).then(() => {
+                    alert(`주문이 완료되어 현황판에 등록되었습니다! 👍\n텍스트가 복사되었으니 학생에게 전송하셔도 됩니다.`);
+                });
+            }
+
+            // 입력값 초기화 (다음 사람 주문을 위해)
+            document.getElementById('teacher-name').value = '';
+            document.querySelectorAll('.menu-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+            selectedMenuId = null; selectedOption = null;
+        }
+
+        // 현황판 목록 업데이트 함수
+        function addOrderToStatusBoard(name, menuName, option) {
+            const board = document.getElementById('status-board');
+            const emptyMsg = document.getElementById('empty-msg');
+            
+            if (emptyMsg) { emptyMsg.remove(); }
+
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'status-item';
+            itemDiv.innerHTML = `
+                <div class="status-info">
+                    <div class="name">${name} 선생님</div>
+                    <div class="menu">${menuName} (${option})</div>
+                </div>
+                <div class="status-time">${timeStr}</div>
+            `;
+
+            // 최신 주문이 위로 올라오도록 배치
+            board.insertBefore(itemDiv, board.firstChild);
+        }
+    </script>
+</body>
+</html>
